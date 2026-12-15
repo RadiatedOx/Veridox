@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veridox — Enterprise DevSecOps Cloud Console</title>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-header: #f1f5f9;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --nav-bg: #0f172a;
+      --border-default: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --cobalt-primary: #4f46e5;
+      --cobalt-hover: #4338ca;
+      --cobalt-bg: #eef2ff;
+      --cobalt-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-text: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-text: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --crimson: #e11d48;
+      --crimson-text: #be123c;
+      --crimson-bg: #fff1f2;
+      --crimson-border: #fecdd3;
+
+      --sky-text: #0369a1;
+      --sky-bg: #f0f9ff;
+      --sky-border: #bae6fd;
+
+      --diff-bg: #0f172a;
+      --diff-text: #e2e8f0;
+
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 25px -5px rgba(15, 23, 42, 0.04);
+      --card-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 32px -6px rgba(15, 23, 42, 0.08);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes btnPulseShimmer {
+      0% {
+        background-position: 200% 0;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      }
+      50% {
+        box-shadow: 0 4px 22px rgba(79, 70, 229, 0.52);
+      }
+      100% {
+        background-position: -200% 0;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-in {
+      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+    }
+
+    /* Deep-Slate AWS-Style Top Navigation Header (56px) */
+    .top-navbar {
+      height: 56px;
+      background-color: var(--nav-bg);
+      border-bottom: 1px solid #1e293b;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      gap: 16px;
+      color: #f8fafc;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 20px;
+      background-color: #334155;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #94a3b8;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-spring);
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-pill.active {
+      color: #ffffff;
+      background-color: rgba(79, 70, 229, 0.34);
+      border-color: rgba(129, 140, 248, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-pill.active svg {
+      color: #a5b4fc;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Compact 4-Metric Inline Ticker in Dark Header */
+    .metric-ticker {
+      display: flex;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 4px 11px;
+      gap: 12px;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .ticker-label {
+      color: #94a3b8;
+    }
+
+    .ticker-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      color: #f8fafc;
+    }
+
+    .ticker-val.emerald {
+      color: #34d399;
+    }
+
+    .ticker-sep {
+      width: 1px;
+      height: 12px;
+      background-color: #334155;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      color: var(--text-primary);
+      transition: transform 0.22s var(--ease-spring), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.22s var(--ease-spring);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.07);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Dark Navbar Simulate Button */
+    .btn-nav-dark {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-nav-dark:hover:not(:disabled) {
+      background-color: #334155;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    /* Primary Cobalt-Indigo CTA Button */
+    .btn-indigo {
+      background-color: var(--cobalt-primary);
+      border-color: var(--cobalt-primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-indigo:hover:not(:disabled) {
+      background-color: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .btn-indigo.is-scanning {
+      background-image: linear-gradient(
+        110deg,
+        #4f46e5 25%,
+        #6366f1 45%,
+        #818cf8 50%,
+        #6366f1 55%,
+        #4f46e5 75%
+      );
+      background-size: 200% 100%;
+      animation: btnPulseShimmer 1.6s linear infinite;
+      opacity: 0.96;
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+      font-weight: 600;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background-color: #d1fae5;
+      border-color: #6ee7b7;
+    }
+
+    .btn-danger {
+      background-color: var(--crimson-bg);
+      border-color: var(--crimson-border);
+      color: var(--crimson-text);
+      font-weight: 500;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #ffe4e6;
+      border-color: #fda4af;
+    }
+
+    /* Main Container */
+    .page-container {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 22px 24px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Hero Scan Strip */
+    .hero-scan-strip {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--card-shadow);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring);
+    }
+
+    .hero-scan-strip:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    /* Dual-Mode Scan Input Switcher */
+    .scan-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-header);
+      border: 1px solid var(--border-default);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .mode-toggle-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-toggle-btn.active {
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border-color: var(--border-default);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      font-weight: 600;
+    }
+
+    .mode-toggle-btn.active svg {
+      color: var(--cobalt-primary);
+    }
+
+    .scan-mode-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .scan-command-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .command-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .command-prefix {
+      position: absolute;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .command-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 38px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .command-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .command-input:focus {
+      background-color: var(--bg-surface);
+      border-color: var(--cobalt-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    /* Mode B: Paste Code Snippet Form */
+    .snippet-scan-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .snippet-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filename-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 280px;
+      max-width: 100%;
+    }
+
+    .filename-input {
+      width: 100%;
+      height: 35px;
+      padding: 0 12px 0 36px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--sky-text);
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .filename-input:focus {
+      background-color: var(--bg-surface);
+      border-color: var(--cobalt-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .snippet-textarea {
+      width: 100%;
+      min-height: 132px;
+      padding: 12px 14px;
+      background-color: var(--diff-bg);
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--diff-text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .snippet-textarea::placeholder {
+      color: #64748b;
+    }
+
+    .snippet-textarea:focus {
+      border-color: var(--cobalt-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
+    }
+
+    /* Quick-Target Preset Chips */
+    .quick-targets-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .quick-targets-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-spring), border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.22s var(--ease-spring);
+    }
+
+    .preset-chip:hover {
+      color: var(--cobalt-primary);
+      background-color: var(--cobalt-bg);
+      border-color: var(--cobalt-border);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.1);
+    }
+
+    .preset-chip svg {
+      color: var(--cobalt-primary);
+      flex-shrink: 0;
+    }
+
+    .scan-status-banner {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background-color: var(--cobalt-bg);
+      border: 1px solid var(--cobalt-border);
+      color: var(--cobalt-hover);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .scan-status-banner.visible {
+      display: flex;
+      animation: fadeSlideUp 0.25s var(--ease-spring) both;
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    /* Workbench Frame */
+    .workbench-frame {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--card-shadow);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Workbench Summary Header */
+    .workbench-header {
+      padding: 16px 20px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .repo-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .grade-stamp {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .grade-a {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    .grade-bc {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .grade-df {
+      background-color: var(--crimson-bg);
+      color: var(--crimson-text);
+      border-color: var(--crimson-border);
+    }
+
+    .repo-title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .repo-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .repo-title-link {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease;
+    }
+
+    .repo-title-link:hover {
+      color: var(--cobalt-primary);
+    }
+
+    .risk-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background-color: var(--bg-header);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-emerald {
+      background-color: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    .badge-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge-crimson {
+      background-color: var(--crimson-bg);
+      color: var(--crimson-text);
+      border-color: var(--crimson-border);
+    }
+
+    .badge-sky {
+      background-color: var(--sky-bg);
+      color: var(--sky-text);
+      border-color: var(--sky-border);
+    }
+
+    .badge-neutral {
+      background-color: var(--bg-header);
+      color: var(--text-secondary);
+      border-color: var(--border-default);
+    }
+
+    .repo-subline {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .workbench-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-sep {
+      width: 1px;
+      height: 20px;
+      background-color: var(--border-default);
+      margin: 0 2px;
+    }
+
+    /* Horizontal Compact Agent Pipeline Bar */
+    .agent-pipeline-bar {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      flex: 1;
+      min-width: 145px;
+      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+      transition: transform 0.22s var(--ease-spring), border-color 0.18s ease, box-shadow 0.22s var(--ease-spring);
+    }
+
+    .pipeline-step:hover {
+      transform: translateY(-2px);
+      border-color: var(--cobalt-border);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .pipeline-check {
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .pipeline-step-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pipeline-step-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pipeline-step-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pipeline-arrow {
+      color: var(--border-strong);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 2-Column Split IDE Body (38% Left / 62% Right) */
+    .ide-split-body {
+      display: grid;
+      grid-template-columns: 38% 62%;
+      min-height: 560px;
+    }
+
+    .ide-pane-left {
+      border-right: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-subtle);
+    }
+
+    .ide-pane-right {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--diff-bg);
+      min-width: 0;
+    }
+
+    .pane-header {
+      height: 42px;
+      padding: 0 16px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pane-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Findings Scrollable List */
+    .findings-scroll {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 620px;
+    }
+
+    .vuln-item {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      border-radius: 7px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+      transition: transform 0.22s var(--ease-spring), border-color 0.18s ease, box-shadow 0.22s var(--ease-spring);
+    }
+
+    .vuln-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .vuln-top-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cwe-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--bg-header);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .loc-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--cobalt-primary);
+      font-weight: 500;
+    }
+
+    .vuln-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .vuln-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Right Pane IDE Tabs */
+    .ide-tabs {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .ide-tab {
+      height: 100%;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ide-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .ide-tab.active {
+      color: var(--cobalt-primary);
+      border-bottom-color: var(--cobalt-primary);
+      font-weight: 600;
+    }
+
+    /* High-Contrast Dark Code Diff Panel (#0f172a) */
+    .diff-container {
+      flex: 1;
+      overflow: auto;
+      max-height: 620px;
+      background-color: var(--diff-bg);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+      padding: 10px 0;
+    }
+
+    .diff-row {
+      display: flex;
+      padding: 0 16px;
+      white-space: pre;
+      min-width: max-content;
+    }
+
+    .diff-num {
+      width: 36px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: 12px;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .diff-code {
+      flex: 1;
+      color: var(--diff-text);
+    }
+
+    .diff-row.is-add {
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+
+    .diff-row.is-add .diff-code {
+      color: #34d399;
+    }
+
+    .diff-row.is-del {
+      background-color: rgba(244, 63, 94, 0.16);
+    }
+
+    .diff-row.is-del .diff-code {
+      color: #fb7185;
+    }
+
+    .diff-row.is-hunk .diff-code {
+      color: #38bdf8;
+    }
+
+    .diff-row.is-meta .diff-code {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Executive Brief Panel */
+    .brief-container {
+      padding: 22px 24px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.65;
+      overflow-y: auto;
+      max-height: 620px;
+      flex: 1;
+    }
+
+    .brief-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--card-shadow);
+      border-radius: 8px;
+      padding: 18px 20px;
+      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+    }
+
+    .brief-heading {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cobalt-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* View 2: Audit Ledger Table */
+    .ledger-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--card-shadow);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .ledger-header {
+      padding: 14px 20px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ledger-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 11px 18px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tbody tr.clickable-row {
+      cursor: pointer;
+      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr.clickable-row:hover {
+      background-color: var(--bg-hover);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* Architectural Preview Empty State */
+    .arch-empty-container {
+      padding: 48px 28px 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      background: radial-gradient(ellipse 65% 220px at 50% 50%, rgba(79, 70, 229, 0.05), transparent 75%);
+    }
+
+    .arch-empty-header {
+      text-align: center;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arch-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt-primary);
+      background-color: var(--cobalt-bg);
+      border: 1px solid var(--cobalt-border);
+    }
+
+    .arch-empty-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .arch-empty-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .arch-flow-grid {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .arch-stage-card {
+      flex: 1;
+      min-width: 190px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--card-shadow);
+      border-radius: 8px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+      transition: transform 0.22s var(--ease-spring), border-color 0.18s ease, box-shadow 0.22s var(--ease-spring);
+    }
+
+    .arch-stage-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cobalt-border);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .arch-stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .arch-stage-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background-color: var(--cobalt-bg);
+      border: 1px solid var(--cobalt-border);
+      color: var(--cobalt-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arch-stage-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .arch-stage-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .arch-stage-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .arch-connector {
+      width: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .arch-connector-line {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #cbd5e1, #6366f1, #cbd5e1);
+      position: relative;
+    }
+
+    .arch-connector-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--cobalt-primary);
+      box-shadow: 0 0 8px rgba(79, 70, 229, 0.45);
+    }
+
+    /* Empty & Utility States */
+    .empty-box {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-item {
+      background-color: var(--nav-bg);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 7px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      animation: fadeSlideUp 0.25s var(--ease-spring) both;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .metric-ticker {
+        display: none;
+      }
+      .ide-split-body {
+        grid-template-columns: 1fr;
+      }
+      .ide-pane-left {
+        border-right: none;
+        border-bottom: 1px solid var(--border-default);
+      }
+      .arch-flow-grid {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .arch-connector {
+        width: 100%;
+        height: 22px;
+      }
+      .arch-connector-line {
+        width: 2px;
+        height: 100%;
+        background: linear-gradient(180deg, #cbd5e1, #6366f1, #cbd5e1);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .top-navbar {
+        padding: 0 12px;
+      }
+      .page-container {
+        padding: 14px 12px 32px;
+      }
+      .scan-command-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sleek Deep-Slate AWS-Style Top Navigation Header (56px) -->
+  <header class="top-navbar">
+    <div class="nav-left">
+      <div class="brand-lockup">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4" stroke="#ffffff"/>
+          </svg>
+        </div>
+        <span class="brand-name">Veridox</span>
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <nav class="nav-pills" aria-label="Primary Views">
+        <button type="button" class="nav-pill active" id="tab-workbench">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Security Workbench</span>
+        </button>
+
+        <button type="button" class="nav-pill" id="tab-ledger">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="9" y1="10" x2="9" y2="20"/>
+          </svg>
+          <span>Audit Ledger</span>
+        </button>
+
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>OpenAPI Docs</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"/>
+            <polyline points="7 7 17 7 17 17"/>
+          </svg>
+        </a>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <!-- Compact 4-Metric Inline Ticker -->
+      <div class="metric-ticker" aria-label="Security Metrics">
+        <div class="ticker-item">
+          <span class="ticker-label">Audited</span>
+          <span class="ticker-val" id="ticker-audited">0</span>
+        </div>
+        <div class="ticker-sep"></div>
+        <div class="ticker-item">
+          <span class="ticker-label">CVEs</span>
+          <span class="ticker-val" id="ticker-cves">0</span>
+        </div>
+        <div class="ticker-sep"></div>
+        <div class="ticker-item">
+          <span class="ticker-label">AST Flaws</span>
+          <span class="ticker-val" id="ticker-flaws">0</span>
+        </div>
+        <div class="ticker-sep"></div>
+        <div class="ticker-item">
+          <span class="ticker-label">Merged</span>
+          <span class="ticker-val emerald" id="ticker-merged">0</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-nav-dark" id="btn-simulate-repo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <span>Simulate Repo</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- Hero Scan Strip -->
+    <section class="hero-scan-strip animate-in">
+      <!-- Dual-Mode Scan Input Switcher -->
+      <div class="scan-mode-bar">
+        <div class="segmented-toggle" role="tablist" aria-label="Scan Input Mode">
+          <button type="button" class="mode-toggle-btn active" id="mode-btn-github" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" y1="3" x2="6" y2="15"/>
+              <circle cx="18" cy="6" r="3"/>
+              <circle cx="6" cy="18" r="3"/>
+              <path d="M18 9a9 9 0 0 1-9 9"/>
+            </svg>
+            <span>GitHub Repository URL</span>
+          </button>
+          <button type="button" class="mode-toggle-btn" id="mode-btn-snippet" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>Paste Code Snippet</span>
+          </button>
+        </div>
+
+        <span class="scan-mode-hint" id="scan-mode-hint">AST Static Analyzer + OSV.dev Supply Chain</span>
+      </div>
+
+      <!-- Mode A: GitHub Repository URL -->
+      <div id="mode-panel-github" style="display: flex; flex-direction: column; gap: 10px;">
+        <form id="repo-scan-form" class="scan-command-form">
+          <div class="command-input-wrap">
+            <span class="command-prefix">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="3" x2="6" y2="15"/>
+                <circle cx="18" cy="6" r="3"/>
+                <circle cx="6" cy="18" r="3"/>
+                <path d="M18 9a9 9 0 0 1-9 9"/>
+              </svg>
+            </span>
+            <input
+              type="url"
+              id="repo-url-field"
+              name="repo_url"
+              class="command-input"
+              placeholder="https://github.com/owner/repository"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-indigo" id="btn-run-audit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Run Deep Audit</span>
+          </button>
+        </form>
+
+        <!-- Quick-Target Preset Chips -->
+        <div class="quick-targets-bar">
+          <span class="quick-targets-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span>Quick Targets:</span>
+          </span>
+          <button type="button" class="preset-chip" id="preset-demo-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>acme-fintech/payment-gateway (Demo)</span>
+          </button>
+          <button type="button" class="preset-chip" data-repo-url="https://github.com/RadiatedOx/CivicPulse-AI">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" y1="3" x2="6" y2="15"/>
+              <circle cx="18" cy="6" r="3"/>
+              <circle cx="6" cy="18" r="3"/>
+              <path d="M18 9a9 9 0 0 1-9 9"/>
+            </svg>
+            <span>RadiatedOx/CivicPulse-AI</span>
+          </button>
+          <button type="button" class="preset-chip" data-repo-url="https://github.com/pallets/flask">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="6" y1="3" x2="6" y2="15"/>
+              <circle cx="18" cy="6" r="3"/>
+              <circle cx="6" cy="18" r="3"/>
+              <path d="M18 9a9 9 0 0 1-9 9"/>
+            </svg>
+            <span>pallets/flask</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode B: Paste Code Snippet -->
+      <div id="mode-panel-snippet" class="hidden">
+        <form id="snippet-scan-form" class="snippet-scan-form">
+          <div class="snippet-top-row">
+            <div class="filename-input-wrap">
+              <span class="command-prefix">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="snippet-filename-field"
+                name="filename"
+                class="filename-input"
+                value="auth_service.py"
+                placeholder="filename.py"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-indigo" id="btn-audit-snippet">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+              <span>Audit &amp; Patch Snippet</span>
+            </button>
+          </div>
+
+          <textarea
+            id="snippet-code-field"
+            name="code"
+            class="snippet-textarea"
+            spellcheck="false"
+            placeholder="# Paste raw Python code here for instant AST vulnerability scanning & unified diff generation..."
+            required
+          ></textarea>
+        </form>
+      </div>
+
+      <div class="scan-status-banner" id="scan-loading-banner">
+        <svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        </svg>
+        <span>Executing multi-agent AST static analysis, OSV.dev advisory resolution, and sandbox patch verification...</span>
+      </div>
+    </section>
+
+    <!-- VIEW 1: SPLIT-PANE IDE SECURITY WORKBENCH -->
+    <section id="view-workbench">
+      <!-- Upgraded 4-Step Visual Architecture Preview Empty State -->
+      <div class="workbench-frame hidden animate-in" id="workbench-empty">
+        <div class="arch-empty-container">
+          <div class="arch-empty-header">
+            <span class="arch-pill-tag">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>AUTONOMOUS DEVSECOPS PIPELINE</span>
+            </span>
+            <h2 class="arch-empty-title">Ready for Repository Vulnerability Audit &amp; Patch Synthesis</h2>
+            <p class="arch-empty-desc">Select a preset target above, paste a Python snippet, or submit any GitHub URL to orchestrate deterministic static analysis, CVE resolution, and AST-verified remediation.</p>
+          </div>
+
+          <div class="arch-flow-grid">
+            <!-- Step 1 -->
+            <div class="arch-stage-card" style="animation-delay: 0.04s;">
+              <div class="arch-stage-top">
+                <div class="arch-stage-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </div>
+                <span class="arch-stage-num">01</span>
+              </div>
+              <div class="arch-stage-title">1. OSV.dev CVE Scan</div>
+              <div class="arch-stage-desc">Resolves transitive dependency manifests against live OSV.dev advisories and CVSS severity scores.</div>
+            </div>
+
+            <div class="arch-connector">
+              <div class="arch-connector-line"></div>
+              <div class="arch-connector-dot"></div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="arch-stage-card" style="animation-delay: 0.09s;">
+              <div class="arch-stage-top">
+                <div class="arch-stage-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"/>
+                    <polyline points="8 6 2 12 8 18"/>
+                  </svg>
+                </div>
+                <span class="arch-stage-num">02</span>
+              </div>
+              <div class="arch-stage-title">2. Python AST Analysis</div>
+              <div class="arch-stage-desc">Traverses abstract syntax trees to pinpoint injection sinks, unsafe deserialization, and CWE anti-patterns.</div>
+            </div>
+
+            <div class="arch-connector">
+              <div class="arch-connector-line"></div>
+              <div class="arch-connector-dot"></div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="arch-stage-card" style="animation-delay: 0.14s;">
+              <div class="arch-stage-top">
+                <div class="arch-stage-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                  </svg>
+                </div>
+                <span class="arch-stage-num">03</span>
+              </div>
+              <div class="arch-stage-title">3. Hybrid Codebase RAG</div>
+              <div class="arch-stage-desc">Indexes cross-file symbol definitions and call graphs to preserve architectural invariants during fixes.</div>
+            </div>
+
+            <div class="arch-connector">
+              <div class="arch-connector-line"></div>
+              <div class="arch-connector-dot"></div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="arch-stage-card" style="animation-delay: 0.19s;">
+              <div class="arch-stage-top">
+                <div class="arch-stage-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                  </svg>
+                </div>
+                <span class="arch-stage-num">04</span>
+              </div>
+              <div class="arch-stage-title">4. LangGraph Auto-Patch</div>
+              <div class="arch-stage-desc">Synthesizes unified Git diffs, validates syntax in an AST sandbox, and emits SARIF + HITL artifacts.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Workbench -->
+      <div class="workbench-frame animate-in" id="workbench-active">
+        <!-- Top Summary Header -->
+        <div class="workbench-header">
+          <div class="repo-meta-left">
+            <div class="grade-stamp grade-bc" id="wb-grade">B</div>
+            <div class="repo-title-stack">
+              <div class="repo-name-row">
+                <a href="#" target="_blank" rel="noopener noreferrer" class="repo-title-link" id="wb-repo-link">
+                  <span id="wb-repo-name">—</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                </a>
+                <span class="risk-pill" id="wb-risk-score">0/100</span>
+                <span class="badge badge-amber" id="wb-status-badge">AWAITING_APPROVAL</span>
+              </div>
+              <div class="repo-subline" id="wb-repo-subline">Audit ID #— • Ready for inspection</div>
+            </div>
+          </div>
+
+          <!-- Right-Aligned Action Buttons -->
+          <div class="workbench-actions">
+            <div id="hitl-action-group" style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="btn btn-emerald" id="btn-approve">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span>Approve Patch</span>
+              </button>
+              <button type="button" class="btn btn-danger" id="btn-reject">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                <span>Reject</span>
+              </button>
+              <div class="action-sep"></div>
+            </div>
+
+            <a href="#" id="link-export-patch" class="btn" download>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>.patch</span>
+            </a>
+
+            <a href="#" id="link-export-md" class="btn" download>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span>.md</span>
+            </a>
+
+            <a href="#" id="link-export-sarif" class="btn" download>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
+              </svg>
+              <span>SARIF</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Horizontal Compact Agent Pipeline Bar -->
+        <div class="agent-pipeline-bar" id="agent-stepper-bar">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- 2-Column Split IDE Body (38% Left / 62% Right) -->
+        <div class="ide-split-body">
+          <!-- Left Column: Findings & CVEs -->
+          <div class="ide-pane-left">
+            <div class="pane-header">
+              <div class="pane-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>Findings &amp; CVEs</span>
+              </div>
+              <span class="badge badge-neutral" id="findings-counter">0</span>
+            </div>
+
+            <div class="findings-scroll" id="findings-container">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Remediation Diff & Summary -->
+          <div class="ide-pane-right">
+            <div class="pane-header">
+              <div class="ide-tabs">
+                <button type="button" class="ide-tab active" id="subtab-diff">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"/>
+                    <polyline points="8 6 2 12 8 18"/>
+                  </svg>
+                  <span>Unified Git Diff</span>
+                </button>
+                <button type="button" class="ide-tab" id="subtab-brief">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                  </svg>
+                  <span>Executive Brief</span>
+                </button>
+              </div>
+
+              <button type="button" class="btn" id="btn-copy-diff" style="padding: 4px 10px; font-size: 11.5px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copy Diff</span>
+              </button>
+            </div>
+
+            <!-- Tab 1: Unified Git Diff -->
+            <div class="diff-container" id="panel-diff">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Tab 2: Executive Brief -->
+            <div class="brief-container hidden" id="panel-brief">
+              <div class="brief-box">
+                <div class="brief-heading">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                  <span>Autonomous Remediation Assessment</span>
+                </div>
+                <p id="exec-summary-text">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AUDIT LEDGER -->
+    <section id="view-ledger" class="hidden">
+      <div class="ledger-card animate-in">
+        <div class="ledger-header">
+          <div class="ledger-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Audit Ledger</span>
+          </div>
+          <button type="button" class="btn" id="btn-refresh-ledger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Refresh Ledger</span>
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scan ID</th>
+                <th>Repository</th>
+                <th>Security Grade</th>
+                <th>Risk Score</th>
+                <th>CVEs</th>
+                <th>AST Flaws</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-muted);">Loading audit ledger...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script>
+    (function () {
+      const state = {
+        activeScanId: null,
+        activeScan: null,
+        isBusy: false
+      };
+
+      const PIPELINE_STAGES = [
+        { short: 'OSV.dev', match: 'OSV' },
+        { short: 'AST Scanner', match: 'AST_Static' },
+        { short: 'Hybrid RAG', match: 'RAG' },
+        { short: 'Patch Architect', match: 'Architect' },
+        { short: 'AST Verifier', match: 'Verifier' },
+        { short: 'SARIF Reporter', match: 'Reporter' }
+      ];
+
+      // Elements
+      const tabWorkbench = document.getElementById('tab-workbench');
+      const tabLedger = document.getElementById('tab-ledger');
+      const viewWorkbench = document.getElementById('view-workbench');
+      const viewLedger = document.getElementById('view-ledger');
+
+      const modeBtnGithub = document.getElementById('mode-btn-github');
+      const modeBtnSnippet = document.getElementById('mode-btn-snippet');
+      const modePanelGithub = document.getElementById('mode-panel-github');
+      const modePanelSnippet = document.getElementById('mode-panel-snippet');
+      const scanModeHint = document.getElementById('scan-mode-hint');
+
+      const repoScanForm = document.getElementById('repo-scan-form');
+      const repoUrlField = document.getElementById('repo-url-field');
+      const btnRunAudit = document.getElementById('btn-run-audit');
+
+      const snippetScanForm = document.getElementById('snippet-scan-form');
+      const snippetFilenameField = document.getElementById('snippet-filename-field');
+      const snippetCodeField = document.getElementById('snippet-code-field');
+      const btnAuditSnippet = document.getElementById('btn-audit-snippet');
+
+      const btnSimulateRepo = document.getElementById('btn-simulate-repo');
+      const presetDemoChip = document.getElementById('preset-demo-chip');
+      const scanLoadingBanner = document.getElementById('scan-loading-banner');
+
+      const workbenchEmpty = document.getElementById('workbench-empty');
+      const workbenchActive = document.getElementById('workbench-active');
+
+      const subtabDiff = document.getElementById('subtab-diff');
+      const subtabBrief = document.getElementById('subtab-brief');
+      const panelDiff = document.getElementById('panel-diff');
+      const panelBrief = document.getElementById('panel-brief');
+      const btnCopyDiff = document.getElementById('btn-copy-diff');
+
+      const btnApprove = document.getElementById('btn-approve');
+      const btnReject = document.getElementById('btn-reject');
+      const btnRefreshLedger = document.getElementById('btn-refresh-ledger');
+
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function toast(msg, tone = 'info') {
+        const stack = document.getElementById('toast-stack');
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        const color = tone === 'success' ? '#34d399' : tone === 'error' ? '#fb7185' : '#818cf8';
+        el.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>${esc(msg)}</span>
+        `;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      // Dual-Mode Scan Input Switcher
+      function setScanInputMode(mode) {
+        if (mode === 'github') {
+          modeBtnGithub.classList.add('active');
+          modeBtnGithub.setAttribute('aria-selected', 'true');
+          modeBtnSnippet.classList.remove('active');
+          modeBtnSnippet.setAttribute('aria-selected', 'false');
+          modePanelGithub.classList.remove('hidden');
+          modePanelSnippet.classList.add('hidden');
+          scanModeHint.textContent = 'AST Static Analyzer + OSV.dev Supply Chain';
+        } else {
+          modeBtnSnippet.classList.add('active');
+          modeBtnSnippet.setAttribute('aria-selected', 'true');
+          modeBtnGithub.classList.remove('active');
+          modeBtnGithub.setAttribute('aria-selected', 'false');
+          modePanelSnippet.classList.remove('hidden');
+          modePanelGithub.classList.add('hidden');
+          scanModeHint.textContent = 'Direct Python AST Audit + Auto-Patch Synthesis';
+        }
+      }
+
+      modeBtnGithub.addEventListener('click', () => setScanInputMode('github'));
+      modeBtnSnippet.addEventListener('click', () => setScanInputMode('snippet'));
+
+      // Top View Switching
+      function showMainView(view) {
+        if (view === 'workbench') {
+          tabWorkbench.classList.add('active');
+          tabLedger.classList.remove('active');
+          viewWorkbench.classList.remove('hidden');
+          viewLedger.classList.add('hidden');
+        } else {
+          tabLedger.classList.add('active');
+          tabWorkbench.classList.remove('active');
+          viewLedger.classList.remove('hidden');
+          viewWorkbench.classList.add('hidden');
+          fetchLedger();
+        }
+      }
+
+      tabWorkbench.addEventListener('click', () => showMainView('workbench'));
+      tabLedger.addEventListener('click', () => showMainView('ledger'));
+
+      // Right IDE Pane Sub-tabs
+      subtabDiff.addEventListener('click', () => {
+        subtabDiff.classList.add('active');
+        subtabBrief.classList.remove('active');
+        panelDiff.classList.remove('hidden');
+        panelBrief.classList.add('hidden');
+        btnCopyDiff.classList.remove('hidden');
+      });
+
+      subtabBrief.addEventListener('click', () => {
+        subtabBrief.classList.add('active');
+        subtabDiff.classList.remove('active');
+        panelBrief.classList.remove('hidden');
+        panelDiff.classList.add('hidden');
+        btnCopyDiff.classList.add('hidden');
+      });
+
+      function setBusy(busy) {
+        state.isBusy = busy;
+        btnRunAudit.disabled = busy;
+        btnAuditSnippet.disabled = busy;
+        btnSimulateRepo.disabled = busy;
+        if (busy) {
+          btnRunAudit.classList.add('is-scanning');
+          btnAuditSnippet.classList.add('is-scanning');
+          scanLoadingBanner.classList.add('visible');
+        } else {
+          btnRunAudit.classList.remove('is-scanning');
+          btnAuditSnippet.classList.remove('is-scanning');
+          scanLoadingBanner.classList.remove('visible');
+        }
+      }
+
+      function gradeBadgeClass(grade) {
+        const g = (grade || '').toUpperCase().trim();
+        if (g.startsWith('A')) return 'grade-a';
+        if (g.startsWith('B') || g.startsWith('C')) return 'grade-bc';
+        return 'grade-df';
+      }
+
+      function statusBadgeClass(status) {
+        const s = (status || '').toUpperCase();
+        if (s === 'APPROVED' || s === 'PASSED' || s === 'COMPLETED' || s === 'VERIFIED') return 'badge-emerald';
+        if (s === 'AWAITING_APPROVAL' || s === 'PENDING') return 'badge-amber';
+        if (s === 'REJECTED' || s === 'FAILED') return 'badge-crimson';
+        return 'badge-sky';
+      }
+
+      function severityBadgeClass(sev) {
+        const s = (sev || '').toUpperCase();
+        if (s === 'CRITICAL') return 'badge-crimson';
+        if (s === 'HIGH') return 'badge-amber';
+        if (s === 'MEDIUM' || s === 'INFO' || s === 'LOW') return 'badge-sky';
+        return 'badge-sky';
+      }
+
+      // GET /metrics -> Update Top Navbar 4-Metric Ticker
+      async function fetchMetrics() {
+        try {
+          const res = await fetch('/metrics');
+          if (!res.ok) return;
+          const m = await res.json();
+          document.getElementById('ticker-audited').textContent = m.total_scans ?? 0;
+          document.getElementById('ticker-cves').textContent = m.total_cves ?? 0;
+          document.getElementById('ticker-flaws').textContent = m.total_vulns ?? 0;
+          document.getElementById('ticker-merged').textContent = m.patches_merged ?? 0;
+        } catch (err) {
+          console.error('Metrics error:', err);
+        }
+      }
+
+      // Render Horizontal Compact 6-Step Agent Pipeline Bar
+      function renderPipelineBar(agentTrace) {
+        const bar = document.getElementById('agent-stepper-bar');
+        const trace = Array.isArray(agentTrace) ? agentTrace : [];
+
+        const html = PIPELINE_STAGES.map((stage, i) => {
+          const matched = trace[i] || trace.find(t => (t.agent || t.name || '').includes(stage.match)) || {};
+          const detailText = matched.detail || matched.status || 'Verified';
+          const delay = (i * 0.045).toFixed(3);
+
+          const arrowHtml = i < PIPELINE_STAGES.length - 1
+            ? `<div class="pipeline-arrow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </div>`
+            : '';
+
+          return `
+            <div class="pipeline-step" style="animation-delay: ${delay}s;" title="${esc(detailText)}">
+              <span class="pipeline-check">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </span>
+              <div class="pipeline-step-info">
+                <span class="pipeline-step-title">${esc(stage.short)}</span>
+                <span class="pipeline-step-sub">${esc(detailText)}</span>
+              </div>
+            </div>
+            ${arrowHtml}
+          `;
+        }).join('');
+
+        bar.innerHTML = html;
+      }
+
+      // Render Left Column Findings & CVEs
+      function renderFindingsPane(findings) {
+        const container = document.getElementById('findings-container');
+        const counter = document.getElementById('findings-counter');
+        const list = Array.isArray(findings) ? findings : [];
+
+        counter.textContent = list.length;
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="empty-box animate-in" style="padding: 36px 16px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <div style="color: var(--text-primary); font-weight: 600;">No Vulnerabilities Found</div>
+              <div>Clean AST and OSV.dev verification.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map((f, idx) => {
+          const sev = (f.severity || 'MEDIUM').toUpperCase();
+          const cwe = f.cwe || f.id || 'CWE';
+          const loc = f.line ? `${f.file || 'source'}:${f.line}` : (f.file || 'manifest');
+          const delay = Math.min(idx * 0.05, 0.4).toFixed(2);
+          return `
+            <div class="vuln-item" style="animation-delay: ${delay}s;">
+              <div class="vuln-top-tags">
+                <span class="badge ${severityBadgeClass(sev)}">${esc(sev)}</span>
+                <span class="cwe-tag">${esc(cwe)}</span>
+                <span class="loc-tag">${esc(loc)}</span>
+              </div>
+              <div class="vuln-title">${esc(f.title || 'Security Advisory')}</div>
+              <div class="vuln-desc">${esc(f.description || '')}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Right Column Unified Git Diff
+      function renderDiffPane(diffText) {
+        const container = document.getElementById('panel-diff');
+        if (!diffText || !diffText.trim()) {
+          container.innerHTML = `
+            <div class="empty-box" style="color: #94a3b8;">
+              <span>No patch diff required for this repository.</span>
+            </div>
+          `;
+          return;
+        }
+
+        const lines = diffText.split('\n');
+        container.innerHTML = lines.map((line, i) => {
+          let cls = 'diff-row';
+          if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff --git') || line.startsWith('index ')) {
+            cls += ' is-meta';
+          } else if (line.startsWith('+')) {
+            cls += ' is-add';
+          } else if (line.startsWith('-')) {
+            cls += ' is-del';
+          } else if (line.startsWith('@@')) {
+            cls += ' is-hunk';
+          }
+          return `<div class="${cls}"><span class="diff-num">${i + 1}</span><span class="diff-code">${esc(line) || ' '}</span></div>`;
+        }).join('');
+      }
+
+      // Populate Security Workbench
+      function renderWorkbench(scan) {
+        if (!scan) {
+          workbenchEmpty.classList.remove('hidden');
+          workbenchActive.classList.add('hidden');
+          return;
+        }
+
+        workbenchEmpty.classList.add('hidden');
+        workbenchActive.classList.remove('hidden');
+
+        state.activeScanId = scan.id;
+        state.activeScan = scan;
+
+        const grade = (scan.grade || 'B').toUpperCase();
+        const gradeEl = document.getElementById('wb-grade');
+        gradeEl.textContent = grade;
+        gradeEl.className = `grade-stamp ${gradeBadgeClass(grade)}`;
+
+        const repoName = scan.repo_name || (scan.repo_url ? scan.repo_url.replace(/^https?:\/\/github\.com\//i, '') : `Scan #${scan.id}`);
+        document.getElementById('wb-repo-name').textContent = repoName;
+
+        const repoLink = document.getElementById('wb-repo-link');
+        repoLink.href = scan.repo_url || '#';
+
+        document.getElementById('wb-risk-score').textContent = `${scan.risk_score ?? 0}/100`;
+
+        const status = (scan.status || 'AWAITING_APPROVAL').toUpperCase();
+        const statusEl = document.getElementById('wb-status-badge');
+        statusEl.textContent = status;
+        statusEl.className = `badge ${statusBadgeClass(status)}`;
+
+        document.getElementById('wb-repo-subline').textContent =
+          `Scan #${scan.id} • ${scan.repo_url || 'Direct Code Snippet Audit'}`;
+
+        // Toggle HITL Buttons
+        const hitlGroup = document.getElementById('hitl-action-group');
+        if (status === 'AWAITING_APPROVAL') {
+          hitlGroup.style.display = 'flex';
+        } else {
+          hitlGroup.style.display = 'none';
+        }
+
+        // Export URLs
+        document.getElementById('link-export-patch').href = `/scans/${scan.id}/export/patch`;
+        document.getElementById('link-export-md').href = `/scans/${scan.id}/export/report`;
+        document.getElementById('link-export-sarif').href = `/scans/${scan.id}/export/sarif`;
+
+        // Parse JSON fields safely
+        let trace = scan.agent_trace;
+        if (typeof trace === 'string') {
+          try { trace = JSON.parse(trace); } catch (_) { trace = []; }
+        }
+
+        let findings = scan.findings_json;
+        if (typeof findings === 'string') {
+          try { findings = JSON.parse(findings); } catch (_) { findings = []; }
+        }
+
+        renderPipelineBar(trace);
+        renderFindingsPane(findings);
+        renderDiffPane(scan.patch_diff || '');
+
+        document.getElementById('exec-summary-text').textContent =
+          scan.executive_summary || 'Autonomous multi-agent security audit and patch verification completed.';
+      }
+
+      // GET /scans/{id}
+      async function fetchScanById(id) {
+        try {
+          const res = await fetch(`/scans/${id}`);
+          if (!res.ok) throw new Error('Failed to load scan details');
+          const payload = await res.json();
+          const scan = payload.scan ? payload.scan : payload;
+          renderWorkbench(scan);
+        } catch (err) {
+          console.error('Fetch scan error:', err);
+          toast(`Unable to load Scan #${id}`, 'error');
+        }
+      }
+
+      // GET /scans -> Populate Audit Ledger & Auto-load Latest Scan
+      async function fetchLedger(autoOpenLatest = false) {
+        try {
+          const res = await fetch('/scans');
+          if (!res.ok) throw new Error('Failed to load scans');
+          const payload = await res.json();
+          const scans = Array.isArray(payload.scans) ? payload.scans : (Array.isArray(payload) ? payload : []);
+
+          const tbody = document.getElementById('ledger-tbody');
+          if (scans.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">
+                  No audit records found in ledger.
+                </td>
+              </tr>
+            `;
+            if (autoOpenLatest) renderWorkbench(null);
+            return;
+          }
+
+          tbody.innerHTML = scans.map((s, idx) => {
+            const grade = (s.grade || 'B').toUpperCase();
+            const status = (s.status || 'AWAITING_APPROVAL').toUpperCase();
+            const repoName = s.repo_name || (s.repo_url ? s.repo_url.replace(/^https?:\/\/github\.com\//i, '') : `Repo #${s.id}`);
+            const cves = s.cve_count ?? s.total_cves ?? 0;
+            const flaws = s.vuln_count ?? s.code_flaws ?? s.total_vulns ?? 0;
+            const delay = Math.min(idx * 0.035, 0.35).toFixed(3);
+
+            return `
+              <tr class="clickable-row" style="animation-delay: ${delay}s;" data-scan-id="${esc(s.id)}">
+                <td class="mono" style="color: var(--text-primary); font-weight: 600;">#${esc(s.id)}</td>
+                <td>
+                  <div style="font-weight: 600; color: var(--text-primary);">${esc(repoName)}</div>
+                  <div class="mono" style="font-size: 11px; color: var(--text-muted);">${esc(s.repo_url || '')}</div>
+                </td>
+                <td>
+                  <span class="grade-stamp ${gradeBadgeClass(grade)}" style="width: 28px; height: 24px; font-size: 12px; border-radius: 5px;">${esc(grade)}</span>
+                </td>
+                <td class="mono">${esc(s.risk_score ?? 0)}/100</td>
+                <td class="mono">${esc(cves)}</td>
+                <td class="mono">${esc(flaws)}</td>
+                <td>
+                  <span class="badge ${statusBadgeClass(status)}">${esc(status)}</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          tbody.querySelectorAll('tr.clickable-row').forEach(row => {
+            row.addEventListener('click', () => {
+              const id = row.getAttribute('data-scan-id');
+              showMainView('workbench');
+              fetchScanById(id);
+            });
+          });
+
+          if (autoOpenLatest && !state.activeScanId && scans.length > 0) {
+            await fetchScanById(scans[0].id);
+          }
+        } catch (err) {
+          console.error('Ledger fetch error:', err);
+        }
+      }
+
+      // Reusable GitHub Scan Trigger
+      async function triggerGitHubScan(url) {
+        if (!url || state.isBusy) return;
+
+        setBusy(true);
+        try {
+          const fd = new FormData();
+          fd.append('repo_url', url);
+
+          const res = await fetch('/scan/github', {
+            method: 'POST',
+            body: fd
+          });
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || 'Repository scan failed');
+          }
+
+          const payload = await res.json();
+          const scan = payload.scan ? payload.scan : payload;
+          showMainView('workbench');
+          if (scan && scan.id) {
+            await fetchScanById(scan.id);
+          } else {
+            renderWorkbench(scan);
+          }
+          await Promise.all([fetchMetrics(), fetchLedger(false)]);
+          toast('Deep security audit complete.', 'success');
+        } catch (err) {
+          console.error('Scan error:', err);
+          toast(err.message || 'Failed to audit repository.', 'error');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      // POST /scan/github (FormData repo_url)
+      repoScanForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = repoUrlField.value.trim();
+        await triggerGitHubScan(url);
+      });
+
+      // POST /scan/snippet (FormData filename, code)
+      snippetScanForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const filename = snippetFilenameField.value.trim() || 'auth_service.py';
+        const code = snippetCodeField.value;
+        if (!code.trim() || state.isBusy) return;
+
+        setBusy(true);
+        try {
+          const fd = new FormData();
+          fd.append('filename', filename);
+          fd.append('code', code);
+
+          const res = await fetch('/scan/snippet', {
+            method: 'POST',
+            body: fd
+          });
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || 'Code snippet audit failed');
+          }
+
+          const payload = await res.json();
+          const scan = payload.scan ? payload.scan : payload;
+          showMainView('workbench');
+          if (scan && scan.id) {
+            await fetchScanById(scan.id);
+          } else {
+            renderWorkbench(scan);
+          }
+          await Promise.all([fetchMetrics(), fetchLedger(false)]);
+          toast(`Snippet ${filename} audited and patched.`, 'success');
+        } catch (err) {
+          console.error('Snippet scan error:', err);
+          toast(err.message || 'Failed to audit code snippet.', 'error');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      // Reusable Simulate Repo Trigger
+      async function triggerSimulateRepo() {
+        if (state.isBusy) return;
+        showMainView('workbench');
+        setBusy(true);
+
+        try {
+          const res = await fetch('/scan/simulate', {
+            method: 'POST'
+          });
+
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || 'Simulation failed');
+          }
+
+          const payload = await res.json();
+          const scan = payload.scan ? payload.scan : payload;
+          if (scan && scan.id) {
+            await fetchScanById(scan.id);
+          } else {
+            renderWorkbench(scan);
+          }
+          await Promise.all([fetchMetrics(), fetchLedger(false)]);
+          toast('Simulated repository audited and patched.', 'success');
+        } catch (err) {
+          console.error('Simulate error:', err);
+          toast(err.message || 'Simulation failed.', 'error');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      // POST /scan/simulate
+      btnSimulateRepo.addEventListener('click', triggerSimulateRepo);
+      presetDemoChip.addEventListener('click', triggerSimulateRepo);
+
+      // Preset Repo URL Chips
+      document.querySelectorAll('.preset-chip[data-repo-url]').forEach(chip => {
+        chip.addEventListener('click', async () => {
+          const targetUrl = chip.getAttribute('data-repo-url');
+          if (!targetUrl || state.isBusy) return;
+          repoUrlField.value = targetUrl;
+          await triggerGitHubScan(targetUrl);
+        });
+      });
+
+      // PATCH /scans/{id}/approve & /reject
+      async function submitHitl(decision) {
+        if (!state.activeScanId) return;
+        btnApprove.disabled = true;
+        btnReject.disabled = true;
+
+        try {
+          const res = await fetch(`/scans/${state.activeScanId}/${decision}`, {
+            method: 'PATCH'
+          });
+          if (!res.ok) throw new Error(`Failed to ${decision} patch`);
+
+          await fetchScanById(state.activeScanId);
+          await Promise.all([fetchMetrics(), fetchLedger(false)]);
+          toast(
+            decision === 'approve' ? 'Patch approved and merged.' : 'Patch rejected.',
+            decision === 'approve' ? 'success' : 'info'
+          );
+        } catch (err) {
+          console.error('HITL error:', err);
+          toast(`Unable to ${decision} patch.`, 'error');
+        } finally {
+          btnApprove.disabled = false;
+          btnReject.disabled = false;
+        }
+      }
+
+      btnApprove.addEventListener('click', () => submitHitl('approve'));
+      btnReject.addEventListener('click', () => submitHitl('reject'));
+
+      // Copy Diff
+      btnCopyDiff.addEventListener('click', async () => {
+        const diff = state.activeScan?.patch_diff || '';
+        if (!diff) return;
+        try {
+          await navigator.clipboard.writeText(diff);
+          toast('Unified Git diff copied.', 'success');
+        } catch (_) {
+          toast('Clipboard copy failed.', 'error');
+        }
+      });
+
+      // Refresh Ledger
+      btnRefreshLedger.addEventListener('click', () => {
+        fetchLedger(false);
+        fetchMetrics();
+        toast('Audit ledger synced.');
+      });
+
+      // Initialize
+      Promise.all([
+        fetchMetrics(),
+        fetchLedger(true)
+      ]);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+httpx
+rank-bm25
+sentence-transformers
+psycopg2-binary
+pgvector
+python-dotenv
+python-multipart
+google-genai
+langgraph
+pytest
+numpy
