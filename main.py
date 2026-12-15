@@ -8,6 +8,9 @@ from db import (
 from github_client import fetch_github_repo, get_simulated_vulnerable_repo
 from scanner import scan_dependencies_osv, scan_python_files_ast
 from agent_graph import veridox_graph
+from aws_storage import archive_audit_to_s3
+
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -78,6 +81,8 @@ async def _run_full_audit(repo_payload: dict):
         "verifier_error": "",
         "agent_trace": initial_trace
     })
+
+    archive_audit_to_s3(repo_name, final_state["patch_diff"], all_findings)
 
     grade, risk_score = _compute_grade(all_findings)
     saved = save_scan(
